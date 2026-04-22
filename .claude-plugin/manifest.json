@@ -1,0 +1,18 @@
+{
+    "name": "claude-notifications-python",
+    "version": "1.38.0",
+    "description": "Smart notifications for Claude Code task statuses (Python implementation)",
+    "author": {
+        "name": "777genius",
+        "email": "iliyazelenkog@gmail.com"
+    },
+    "license": "GPL-3.0",
+    "repository": "https://github.com/777genius/claude-notifications-python",
+    "keywords": ["notifications", "alerts", "productivity", "python"],
+    "commands": [
+        "./commands/init.md",
+        "./commands/settings.md",
+        "./commands/notifications-init.md",
+        "./commands/notifications-settings.md"
+    ]
+}

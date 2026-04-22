@@ -1,0 +1,2 @@
+[console_scripts]
+claude-notifications = claude_notifications.cli:main

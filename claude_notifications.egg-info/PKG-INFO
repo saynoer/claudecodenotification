@@ -1,0 +1,323 @@
+Metadata-Version: 2.4
+Name: claude-notifications
+Version: 1.38.0
+Summary: Smart notifications for Claude Code
+Author-email: 777genius <iliyazelenkog@gmail.com>
+License: GPL-3.0
+Project-URL: Homepage, https://github.com/777genius/claude-notifications-python
+Project-URL: Repository, https://github.com/777genius/claude-notifications-python
+Project-URL: Documentation, https://github.com/777genius/claude-notifications-python/blob/main/README.md
+Keywords: notifications,alerts,productivity,claude-code
+Classifier: Development Status :: 5 - Production/Stable
+Classifier: Intended Audience :: Developers
+Classifier: License :: OSI Approved :: GNU General Public License v3 (GPLv3)
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Software Development :: Libraries :: Python Modules
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: plyer>=2.1.0
+Requires-Dist: pygame>=2.5.0
+Requires-Dist: dbus-python>=1.3.2; platform_system == "Linux"
+Requires-Dist: aiohttp>=3.9.0
+Requires-Dist: fasteners>=0.18
+Requires-Dist: ijson>=3.2.0
+Requires-Dist: watchdog>=3.0.0
+Requires-Dist: click>=8.1.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.21; extra == "dev"
+Requires-Dist: black>=23.0; extra == "dev"
+Requires-Dist: flake8>=6.0; extra == "dev"
+Requires-Dist: mypy>=1.0; extra == "dev"
+
+# Claude Notifications (Python)
+
+Smart notifications for Claude Code with click-to-focus, git branch display, and webhook integrations.
+
+> **Boost your productivity** - check out the [advanced task manager for Claude with a convenient UI](https://github.com/777genius/claude_agent_teams_ui), from the creator of this plugin.
+
+## Features
+
+- **Cross-platform**: macOS, Linux, Windows 10+
+- **6 notification types**: Task Complete, Review Complete, Question, Plan Ready, Session Limit, API Error
+- **Click-to-focus** (macOS, Linux): click notification to focus the exact project window and tab
+- **Git branch in title**: `Completed main [cat]`
+- **Sounds**: MP3/WAV/FLAC/OGG/AIFF, volume control, audio device selection
+- **Webhooks**: Slack, Discord, Telegram, Lark/Feishu, Microsoft Teams, ntfy.sh, PagerDuty, Zapier, n8n, Make, custom - with retry, circuit breaker, rate limiting
+
+## Installation
+
+```bash
+pip install -e .
+```
+
+### Prerequisites
+
+- Python 3.9+
+- **macOS/Linux**: No additional software required
+- **Windows**: Git Bash (included with Git for Windows) or WSL
+
+## Quick Start
+
+1. Install the package:
+   ```bash
+   pip install -e .
+   ```
+
+2. Configure Claude Code hooks in `~/.claude/settings.json`:
+   ```json
+   {
+     "hooks": {
+       "PreToolUse": [
+         {
+           "matcher": "ExitPlanMode|AskUserQuestion",
+           "hooks": [
+             {
+               "type": "command",
+               "command": "claude-notifications handle-hook PreToolUse",
+               "timeout": 30
+             }
+           ]
+         }
+       ],
+       "Notification": [
+         {
+           "matcher": "permission_prompt",
+           "hooks": [
+             {
+               "type": "command",
+               "command": "claude-notifications handle-hook Notification",
+               "timeout": 30
+             }
+           ]
+         }
+       ],
+       "Stop": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "claude-notifications handle-hook Stop",
+               "timeout": 30
+             }
+           ]
+         }
+       ],
+       "SubagentStop": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "claude-notifications handle-hook SubagentStop",
+               "timeout": 30
+             }
+           ]
+         }
+       ],
+       "TeammateIdle": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "claude-notifications handle-hook TeammateIdle",
+               "timeout": 30
+             }
+           ]
+         }
+       ]
+     }
+   }
+   ```
+
+3. Run the daemon (Linux only for click-to-focus):
+   ```bash
+   claude-notifications daemon &
+   ```
+
+## Configuration
+
+Config file: `~/.claude/claude-notifications-python/config.json`
+
+### Example Configuration
+
+```json
+{
+  "notifications": {
+    "desktop": {
+      "enabled": true,
+      "sound": true,
+      "volume": 1.0,
+      "audioDevice": "",
+      "clickToFocus": true,
+      "terminalBundleId": ""
+    },
+    "webhook": {
+      "enabled": false,
+      "preset": "slack",
+      "url": "https://hooks.slack.com/services/..."
+    }
+  },
+  "statuses": {
+    "task_complete": {
+      "title": "Completed",
+      "sound": "${CLAUDE_PLUGIN_ROOT}/sounds/task-complete.mp3"
+    }
+  }
+}
+```
+
+### Configuration Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `notifications.desktop.enabled` | true | Enable desktop notifications |
+| `notifications.desktop.sound` | true | Play notification sounds |
+| `notifications.desktop.volume` | 1.0 | Volume level (0.0-1.0) |
+| `notifications.desktop.audioDevice` | "" | Audio output device name |
+| `notifications.desktop.clickToFocus` | true | Focus terminal on click |
+| `notifications.webhook.enabled` | false | Enable webhook notifications |
+| `notifications.webhook.preset` | "slack" | Webhook preset (slack, discord, telegram, lark, custom) |
+| `suppressQuestionAfterTaskCompleteSeconds` | 12 | Cooldown after task complete |
+| `suppressQuestionAfterAnyNotificationSeconds` | 7 | Cooldown after any notification |
+| `notifyOnSubagentStop` | false | Notify when subagents complete |
+| `notifyOnTextResponse` | true | Notify for text-only responses |
+| `respectJudgeMode` | true | Honor CLAUDE_HOOK_JUDGE_MODE |
+
+## CLI Commands
+
+```bash
+# Handle a hook event
+claude-notifications handle-hook PreToolUse
+claude-notifications handle-hook Stop
+claude-notifications handle-hook SubagentStop
+
+# Play a sound
+claude-notifications play-sound sounds/task-complete.mp3 --volume 0.5
+
+# Run the daemon (Linux only)
+claude-notifications daemon
+
+# Focus a window
+claude-notifications focus-window com.microsoft.VSCode /path/to/project
+
+# Show version
+claude-notifications version
+```
+
+## Supported Notification Types
+
+| Status | Icon | Description |
+|--------|------|-------------|
+| Task Complete | Completed | Main task finished |
+| Review Complete | Review | Code review finished |
+| Question | Question | Claude has a question |
+| Plan Ready | Plan | Plan ready for approval |
+| Session Limit Reached | Session Limit | Session limit reached |
+| API Error | API Error | Authentication expired or API error |
+
+## Platform Support
+
+### macOS
+
+- Native notifications via terminal-notifier/ClaudeNotifier
+- Click-to-focus via AX API (Accessibility API)
+- Supported terminals: Ghostty, VS Code, iTerm2, Warp, kitty, WezTerm, Apple Terminal
+
+### Linux
+
+- Desktop notifications via plyer
+- D-Bus daemon for click-to-focus
+- Supported compositors: GNOME, KDE, Sway, X11
+- Supported terminals: GNOME Terminal, Konsole, VS Code, kitty, WezTerm, Tilix
+
+### Windows
+
+- Toast notifications via plyer
+- No click-to-focus support
+
+## Webhook Integration
+
+Configure webhooks in your config.json:
+
+```json
+{
+  "notifications": {
+    "webhook": {
+      "enabled": true,
+      "preset": "discord",
+      "url": "https://discord.com/api/webhooks/...",
+      "format": "json",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    }
+  }
+}
+```
+
+### Presets
+
+- **slack**: Color-coded attachments with status emoji
+- **discord**: Rich embeds with author, color, fields
+- **telegram**: Bot API format with parse_mode
+- **lark**: Feishu/Lark interactive card format
+- **custom**: Custom JSON payload
+
+### Webhook Features
+
+- Retry with exponential backoff (3 attempts by default)
+- Circuit breaker (5 failures opens circuit, 30s timeout)
+- Rate limiting (10 requests per minute)
+- Async sending with graceful shutdown
+
+## Troubleshooting
+
+### Notifications not appearing
+
+1. Check if desktop notifications are enabled:
+   ```bash
+   claude-notifications handle-hook Stop <<< '{"session_id":"test","transcript_path":"/tmp/test.jsonl"}'
+   ```
+
+2. Check the config file exists at `~/.claude/claude-notifications-python/config.json`
+
+### Sound not playing
+
+1. Verify volume is not muted
+2. Check audio device selection in config
+3. Test with: `claude-notifications play-sound sounds/task-complete.mp3`
+
+### Click-to-focus not working (Linux)
+
+1. Ensure the daemon is running: `claude-notifications daemon &`
+2. Check compositor support: GNOME, KDE, Sway, or X11 required
+
+## Development
+
+### Requirements
+
+```
+pip install -r requirements.txt
+```
+
+### Running Tests
+
+```bash
+python -m pytest
+```
+
+### Building
+
+```bash
+pip install build
+python -m build
+```
+
+## License
+
+GPL-3.0
