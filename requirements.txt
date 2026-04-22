@@ -1,0 +1,2 @@
+# Dependencies for claude-notifications Python rewrite
+plyer>=2.1.0  # Cross-platform notifications

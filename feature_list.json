@@ -1,0 +1,124 @@
+{
+  "features": [
+    {
+      "id": "feat-001",
+      "name": "项目结构搭建",
+      "description": "创建 Python 项目基础结构、__init__.py、入口点",
+      "dependencies": [],
+      "status": "done",
+      "evidence": "claude_notifications/ 目录结构完成，包含 __init__.py, main.py, platform/, protocol.py, config.py, audio.py, dedup.py, git.py, webhook.py, notifier.py"
+    },
+    {
+      "id": "feat-002",
+      "name": "配置管理",
+      "description": "实现 config.py，支持 JSON 配置文件读取",
+      "dependencies": ["feat-001"],
+      "status": "done",
+      "evidence": "实现 config.py，支持 JSON 配置文件加载、环境变量展开、默认值、配置验证"
+    },
+    {
+      "id": "feat-003",
+      "name": "协议解析",
+      "description": "实现 protocol.py，解析 Claude Code 发来的 JSON 协议",
+      "dependencies": ["feat-001"],
+      "status": "done",
+      "evidence": "实现 protocol.py，包含 HookEvent 类、NotificationType 枚举、parse_event() 和 read_stdin_events() 函数"
+    },
+    {
+      "id": "feat-004",
+      "name": "去重系统",
+      "description": "实现 dedup.py，防止重复通知（两阶段去重算法）",
+      "dependencies": ["feat-002", "feat-003"],
+      "status": "done",
+      "evidence": "实现 dedup.py，两阶段去重（快速检查 + 原子锁），2秒时间窗口，使用文件锁"
+    },
+    {
+      "id": "feat-005",
+      "name": "Windows 通知发送",
+      "description": "实现 platform/windows.py，使用 PowerShell 发送通知，支持 Click-to-Focus",
+      "dependencies": ["feat-002"],
+      "status": "done",
+      "evidence": "实现 platform/windows.py，使用 PowerShell + Win32 API 发送通知，支持 VS Code, Windows Terminal, WezTerm, kitty 等窗口聚焦"
+    },
+    {
+      "id": "feat-006",
+      "name": "Linux 通知发送",
+      "description": "实现 platform/linux.py，使用 notify-send 发送通知，支持 Click-to-Focus",
+      "dependencies": ["feat-002"],
+      "status": "done",
+      "evidence": "实现 platform/linux.py，使用 notify-send 发送通知，支持 wmctrl/xdotool 窗口聚焦，VS Code, iTerm2, GNOME Terminal, Konsole, kitty, WezTerm 等"
+    },
+    {
+      "id": "feat-007",
+      "name": "音频播放",
+      "description": "实现 audio.py，支持 MP3/WAV/FLAC/OGG/AIFF 格式",
+      "dependencies": ["feat-001"],
+      "status": "done",
+      "evidence": "实现 audio.py，支持多种音频格式，零依赖方案（aplay/mpg123/powershell）+ pygame 后备"
+    },
+    {
+      "id": "feat-008",
+      "name": "Git 分支检测",
+      "description": "实现 git.py，检测当前 git branch",
+      "dependencies": ["feat-002"],
+      "status": "done",
+      "evidence": "实现 git.py，使用 subprocess 调用 git rev-parse --abbrev-ref HEAD 检测分支，处理非 git 目录情况"
+    },
+    {
+      "id": "feat-009",
+      "name": "Webhook 框架",
+      "description": "实现 webhook.py 框架，支持 Slack/Discord/Telegram 等",
+      "dependencies": ["feat-004"],
+      "status": "done",
+      "evidence": "实现 webhook.py，WebhookSender 类支持同步/异步发送、多平台格式化（Slack/Discord/Telegram/Lark/Teams/ntfy）、3次重试、exponential backoff"
+    },
+    {
+      "id": "feat-010",
+      "name": "通知调度器",
+      "description": "实现 notifier.py，协调音频、通知、Webhook",
+      "dependencies": ["feat-004", "feat-005", "feat-006", "feat-007"],
+      "status": "done",
+      "evidence": "实现 notifier.py，NotificationScheduler 类协调去重、桌面通知、音频播放、Webhook 发送，标题支持 emoji 和 Git 分支显示"
+    },
+    {
+      "id": "feat-011",
+      "name": "主入口集成",
+      "description": "实现 main.py，整合所有模块，从 stdin 读取协议",
+      "dependencies": ["feat-010"],
+      "status": "done",
+      "evidence": "实现 main.py，整合 config, notifier, protocol 模块，主循环从 stdin 读取 JSON 事件，发送通知到 stdout"
+    }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "name": "核心基础设施",
+      "features": ["feat-001", "feat-002", "feat-003"]
+    },
+    {
+      "phase": 2,
+      "name": "通知系统",
+      "features": ["feat-004", "feat-005", "feat-006"]
+    },
+    {
+      "phase": 3,
+      "name": "音频",
+      "features": ["feat-007"]
+    },
+    {
+      "phase": 4,
+      "name": "Git 集成",
+      "features": ["feat-008"]
+    },
+    {
+      "phase": 5,
+      "name": "Webhooks",
+      "features": ["feat-009"]
+    },
+    {
+      "phase": 6,
+      "name": "集成",
+      "features": ["feat-010", "feat-011"]
+    }
+  ]
+}
